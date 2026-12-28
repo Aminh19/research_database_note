@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163C35">
+  <title>Research Desk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div>
+          <strong>Research Desk</strong>
+          <span>Personal library</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" type="button" data-nav="library">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Library</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="favorites">
+          <span class="nav-icon" aria-hidden="true">★</span>
+          <span>Favorites</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="archive">
+          <span class="nav-icon" aria-hidden="true">⌑</span>
+          <span>Archived</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+          <span id="themeIcon" aria-hidden="true">◐</span>
+          <span id="themeLabel">Dark mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <label class="sr-only" for="searchInput">Search sources</label>
+          <input id="searchInput" type="search" placeholder="Search title, author, DOI, tags..." autocomplete="off">
+        </div>
+        <button class="primary-button" id="addSourceButton" type="button">
+          <span aria-hidden="true">＋</span>
+          <span>Add source</span>
+        </button>
+      </header>
+
+      <section class="content">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Academic library</p>
+            <h1 id="pageTitle">My Sources</h1>
+          </div>
+          <div class="view-toggle" aria-label="View options">
+            <button class="view-button active" type="button" data-view="card" aria-label="Card view" title="Card view">▦</button>
+            <button class="view-button" type="button" data-view="table" aria-label="Table view" title="Table view">☷</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <label>
+            <span>Document</span>
+            <select id="typeFilter">
+              <option value="">All types</option>
+            </select>
+          </label>
+          <label>
+            <span>Status</span>
+            <select id="statusFilter">
+              <option value="">All statuses</option>
+              <option value="To Read">To Read</option>
+              <option value="Reading">Reading</option>
+              <option value="Read">Read</option>
+            </select>
+          </label>
+          <label>
+            <span>Importance</span>
+            <select id="importanceFilter">
+              <option value="">Any importance</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </label>
+          <label>
+            <span>Tag</span>
+            <select id="tagFilter">
+              <option value="">All tags</option>
+            </select>
+          </label>
+          <label>
+            <span>Sort</span>
+            <select id="sortSelect">
+              <option value="dateAdded-desc">Date added: newest</option>
+              <option value="dateAdded-asc">Date added: oldest</option>
+              <option value="title-asc">Title: A–Z</option>
+              <option value="title-desc">Title: Z–A</option>
+              <option value="year-desc">Year: newest</option>
+              <option value="year-asc">Year: oldest</option>
+              <option value="rating-desc">Rating: highest</option>
+            </select>
+          </label>
+          <button class="text-button" id="clearFilters" type="button">Clear filters</button>
+        </div>
+
+        <div class="results-meta">
+          <p id="resultsCount" aria-live="polite"></p>
+          <button class="text-button" id="demoDataButton" type="button">Remove demo data</button>
+        </div>
+
+        <div id="sourceContainer" class="source-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="source-dialog" id="sourceDialog">
+    <form id="sourceForm" novalidate>
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Source details</p>
+          <h2 id="dialogTitle">Add source</h2>
+        </div>
+        <button class="icon-button" id="closeDialogButton" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="dialog-body">
+        <input id="sourceId" type="hidden">
+        <div id="duplicateWarning" class="warning-banner" hidden></div>
+
+        <div class="form-grid">
+          <label class="field field-full">
+            <span>Title <b aria-hidden="true">*</b></span>
+            <input id="title" name="title" type="text" required maxlength="300">
+            <small class="field-error"></small>
+          </label>
+          <label class="field">
+            <span>Authors <b aria-hidden="true">*</b></span>
+            <input id="authors" name="authors" type="text" required placeholder="Lastname, Firstname; ...">
+            <small class="field-error"></small>
+          </label>
+          <label class="field">
+            <span>Publication year <b aria-hidden="true">*</b></span>
+            <input id="publicationYear" name="publicationYear" type="number" required min="1000" max="2100">
+            <small class="field-error"></small>
+          </label>
+          <label class="field">
+            <span>Document type <b aria-hidden="true">*</b></span>
+            <select id="documentType" name="documentType" required>
+              <option value="">Select type</option>
+              <option>Journal Article</option>
+              <option>Book</option>
+              <option>Book Chapter</option>
+              <option>Conference Paper</option>
+              <option>Thesis</option>
+              <option>Report</option>
+              <option>Preprint</option>
+              <option>Website</option>
+              <option>Other</option>
+            </select>
+            <small class="field-error"></small>
+          </label>
+          <label class="field">
+            <span>Publication / venue</span>
+            <input id="publicationVenue" name="publicationVenue" type="text">
+          </label>
+          <label class="field">
+            <span>DOI</span>
+            <input id="doi" name="doi" type="text" placeholder="10.xxxx/xxxxx">
+          </label>
+          <label class="field">
+            <span>URL</span>
+            <input id="url" name="url" type="url" placeholder="https://">
+            <small class="field-error"></small>
+          </label>
+          <label class="field">
+            <span>Reading status</span>
+            <select id="readingStatus" name="readingStatus">
+              <option>To Read</option>
+              <option>Reading</option>
+              <option>Read</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Importance</span>
+            <select id="importance" name="importance">
+              <option>Low</option>
+              <option selected>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Rating</span>
+            <select id="rating" name="rating">
+              <option value="0">Unrated</option>
+              <option value="1">1 / 5</option>
+              <option value="2">2 / 5</option>
+              <option value="3">3 / 5</option>
+              <option value="4">4 / 5</option>
+              <option value="5">5 / 5</option>
+            </select>
+          </label>
+          <label class="field field-full">
+            <span>Tags</span>
+            <input id="tags" name="tags" type="text" placeholder="methodology, climate, review">
+            <small>Separate tags with commas.</small>
+          </label>
+          <label class="field field-full">
+            <span>Abstract</span>
+            <textarea id="abstract" name="abstract" rows="3"></textarea>
+          </label>
+          <label class="field field-full">
+            <span>Research notes</span>
+            <textarea id="researchNotes" name="researchNotes" rows="4"></textarea>
+          </label>
+          <label class="field field-full">
+            <span>Evidence notes</span>
+            <textarea id="evidenceNotes" name="evidenceNotes" rows="3"></textarea>
+          </label>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button class="secondary-button" id="cancelDialogButton" type="button">Cancel</button>
+        <button class="primary-button" type="submit" id="saveSourceButton">Save source</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="confirmDialog">
+    <div class="confirm-icon" aria-hidden="true">!</div>
+    <h2 id="confirmTitle">Confirm action</h2>
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button class="secondary-button" id="confirmCancel" type="button">Cancel</button>
+      <button class="danger-button" id="confirmAccept" type="button">Confirm</button>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
