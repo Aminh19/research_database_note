@@ -1,6 +1,6 @@
 # Research Desk
 
-Research Desk is a static, Phase 1 personal academic source-management app built with HTML5, CSS3, and vanilla JavaScript.
+Research Desk is a static personal academic source-management and knowledge-organization app built with HTML5, CSS3, and vanilla JavaScript.
 
 ## Features
 
@@ -14,6 +14,14 @@ Research Desk is a static, Phase 1 personal academic source-management app built
 - Use removable demonstration data
 - Confirm archive, restore, delete, and demo-removal actions
 - Use responsive desktop and mobile layouts
+- Create and manage projects for courses, assignments, and topics
+- Assign sources to multiple projects individually or in bulk
+- Track reading progress and upcoming deadlines on a live dashboard
+- Store independent, typed evidence notes with locations, arguments, interpretations, and tags
+- Search and filter the Evidence Bank across sources and projects
+- Copy evidence or source metadata without generating formatted citations
+- Preserve Phase 1 source data during schema migration with a local pre-migration backup
+- View source details, key findings, methods, limitations, and personal notes
 
 ## Run locally
 
@@ -31,6 +39,8 @@ Push `index.html`, `style.css`, and `app.js` to the repository's default branch.
 
 ## Data storage
 
-Sources are stored in browser `localStorage` under `researchDesk.sources.v1`. Theme preference is stored under `researchDesk.theme.v1`.
+Sources are stored in browser `localStorage` under `researchDesk.sources.v1`. Projects are stored separately under `researchDesk.projects.v1`; theme preference is stored under `researchDesk.theme.v1`.
 
-The storage module is isolated in `app.js` through `StorageInterface`, with a future-ready `sync()` method for a remote adapter. Phase 1 does not synchronize with Google Sheets or any external API.
+On the first schema upgrade, the app saves a raw snapshot under `researchDesk.backup.pre-v2` before updating existing source records. Existing source IDs, project references, and notes are retained; legacy evidence strings are migrated into individual evidence notes. Avoid deleting that backup until you have verified your library after migration.
+
+The storage module is isolated in `app.js` through `StorageInterface` for a future remote adapter. The app does not synchronize with Google Sheets or any external API. Citation formatting and reference-list generation are intentionally out of scope; users can add an optional manually entered reference to a source.

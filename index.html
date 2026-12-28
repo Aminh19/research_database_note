@@ -19,6 +19,10 @@
       </div>
 
       <nav class="nav-list">
+        <button class="nav-item" type="button" data-nav="dashboard">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          <span>Dashboard</span>
+        </button>
         <button class="nav-item active" type="button" data-nav="library">
           <span class="nav-icon" aria-hidden="true">▦</span>
           <span>Library</span>
@@ -30,6 +34,14 @@
         <button class="nav-item" type="button" data-nav="archive">
           <span class="nav-icon" aria-hidden="true">⌑</span>
           <span>Archived</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="projects">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Projects</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="evidence">
+          <span class="nav-icon" aria-hidden="true">▧</span>
+          <span>Evidence Bank</span>
         </button>
       </nav>
 
@@ -49,7 +61,7 @@
         <div class="search-wrap">
           <span aria-hidden="true">⌕</span>
           <label class="sr-only" for="searchInput">Search sources</label>
-          <input id="searchInput" type="search" placeholder="Search title, author, DOI, tags..." autocomplete="off">
+          <input id="searchInput" type="search" placeholder="Search sources, notes, projects..." autocomplete="off">
         </div>
         <button class="primary-button" id="addSourceButton" type="button">
           <span aria-hidden="true">＋</span>
@@ -69,6 +81,16 @@
           </div>
         </div>
 
+        <section id="dashboardPage" class="page-panel" hidden>
+          <div id="dashboardContainer"></div>
+        </section>
+
+        <section id="libraryPage" class="page-panel">
+        <div class="bulk-toolbar" id="bulkToolbar" hidden>
+          <span id="selectedCount">0 selected</span>
+          <button class="secondary-button" id="bulkAssignButton" type="button">Assign to project</button>
+          <button class="text-button" id="clearSelectionButton" type="button">Clear selection</button>
+        </div>
         <div class="filter-bar">
           <label>
             <span>Document</span>
@@ -118,10 +140,38 @@
 
         <div class="results-meta">
           <p id="resultsCount" aria-live="polite"></p>
+          <div class="results-actions">
+            <button class="text-button" id="projectContext" type="button" hidden>← All sources</button>
           <button class="text-button" id="demoDataButton" type="button">Remove demo data</button>
+          </div>
         </div>
 
         <div id="sourceContainer" class="source-grid"></div>
+        </section>
+
+        <section id="projectsPage" class="page-panel" hidden>
+          <div class="section-toolbar">
+            <p class="section-intro">Group sources by course, assignment, or research topic.</p>
+            <button class="primary-button" id="addProjectButton" type="button">＋ New project</button>
+          </div>
+          <div id="projectsContainer" class="project-grid"></div>
+        </section>
+
+        <section id="evidencePage" class="page-panel" hidden>
+          <div class="section-toolbar">
+            <p class="section-intro">Find and reuse evidence captured from your sources.</p>
+            <button class="primary-button" id="addEvidenceGlobal" type="button">＋ Add evidence</button>
+          </div>
+          <div class="filter-bar evidence-filters">
+            <label><span>Project</span><select id="evidenceProjectFilter"><option value="">All projects</option></select></label>
+            <label><span>Source</span><select id="evidenceSourceFilter"><option value="">All sources</option></select></label>
+            <label><span>Evidence type</span><select id="evidenceTypeFilter"><option value="">All types</option></select></label>
+            <label><span>Tag</span><select id="evidenceTagFilter"><option value="">All tags</option></select></label>
+            <button class="text-button" id="clearEvidenceFilters" type="button">Clear filters</button>
+          </div>
+          <div id="evidenceCount" class="results-meta"><p></p></div>
+          <div id="evidenceContainer" class="evidence-list"></div>
+        </section>
       </section>
     </main>
   </div>
@@ -223,13 +273,34 @@
             <textarea id="abstract" name="abstract" rows="3"></textarea>
           </label>
           <label class="field field-full">
-            <span>Research notes</span>
+            <span>Personal notes</span>
             <textarea id="researchNotes" name="researchNotes" rows="4"></textarea>
           </label>
           <label class="field field-full">
-            <span>Evidence notes</span>
-            <textarea id="evidenceNotes" name="evidenceNotes" rows="3"></textarea>
+            <span>Projects</span>
+            <div id="sourceProjectChoices" class="choice-list"></div>
           </label>
+          <details class="optional-fields field-full">
+            <summary>More research details</summary>
+            <div class="form-grid optional-grid">
+              <label class="field field-full">
+                <span>Key findings</span>
+                <textarea id="keyFindings" name="keyFindings" rows="3"></textarea>
+              </label>
+              <label class="field field-full">
+                <span>Research methodology</span>
+                <textarea id="methodology" name="methodology" rows="3"></textarea>
+              </label>
+              <label class="field field-full">
+                <span>Limitations</span>
+                <textarea id="limitations" name="limitations" rows="3"></textarea>
+              </label>
+              <label class="field field-full">
+                <span>Manually entered reference (optional)</span>
+                <textarea id="manualReference" name="manualReference" rows="2"></textarea>
+              </label>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -237,6 +308,63 @@
         <button class="secondary-button" id="cancelDialogButton" type="button">Cancel</button>
         <button class="primary-button" type="submit" id="saveSourceButton">Save source</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog class="detail-dialog" id="detailDialog">
+    <div id="detailContainer"></div>
+  </dialog>
+
+  <dialog class="source-dialog" id="projectDialog">
+    <form id="projectForm" novalidate>
+      <div class="dialog-header">
+        <div><p class="eyebrow">Research organization</p><h2 id="projectDialogTitle">New project</h2></div>
+        <button class="icon-button" id="closeProjectDialog" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <input id="projectId" type="hidden">
+        <div class="form-grid">
+          <label class="field field-full"><span>Project name <b aria-hidden="true">*</b></span><input id="projectName" required maxlength="160"><small class="field-error"></small></label>
+          <label class="field"><span>Course name</span><input id="projectCourse" maxlength="160"></label>
+          <label class="field"><span>Deadline</span><input id="projectDeadline" type="date"></label>
+          <label class="field"><span>Project color</span><input id="projectColor" type="color" value="#163C35"></label>
+          <label class="field field-full"><span>Description</span><textarea id="projectDescription" rows="4"></textarea></label>
+        </div>
+      </div>
+      <div class="dialog-footer"><button class="secondary-button" id="cancelProjectDialog" type="button">Cancel</button><button class="primary-button" type="submit">Save project</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="source-dialog" id="evidenceDialog">
+    <form id="evidenceForm" novalidate>
+      <div class="dialog-header">
+        <div><p class="eyebrow">Evidence Bank</p><h2 id="evidenceDialogTitle">Add evidence</h2></div>
+        <button class="icon-button" id="closeEvidenceDialog" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="dialog-body">
+        <input id="evidenceId" type="hidden">
+        <input id="evidenceSourceId" type="hidden">
+        <div class="form-grid">
+          <label class="field field-full" id="evidenceSourceField"><span>Source</span><select id="evidenceSourceChoice"></select></label>
+          <label class="field field-full"><span>Evidence type</span><select id="evidenceType" required>
+            <option>Key Finding</option><option>Statistic</option><option>Direct Quote</option><option>Paraphrase</option><option>Definition</option><option>Counterargument</option><option>Limitation</option>
+          </select></label>
+          <label class="field field-full"><span>Content <b aria-hidden="true">*</b></span><textarea id="evidenceContent" rows="4" required></textarea><small class="field-error"></small></label>
+          <label class="field"><span>Page / source location</span><input id="evidenceLocation"></label>
+          <label class="field"><span>Supported argument / topic</span><input id="evidenceArgument"></label>
+          <label class="field field-full"><span>Personal interpretation</span><textarea id="evidenceInterpretation" rows="3"></textarea></label>
+          <label class="field field-full"><span>Tags</span><input id="evidenceTags" placeholder="theory, methods"></label>
+        </div>
+      </div>
+      <div class="dialog-footer"><button class="secondary-button" id="cancelEvidenceDialog" type="button">Cancel</button><button class="primary-button" type="submit">Save evidence</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="source-dialog" id="assignDialog">
+    <form id="assignForm">
+      <div class="dialog-header"><div><p class="eyebrow">Project assignment</p><h2>Assign to projects</h2></div><button class="icon-button" id="closeAssignDialog" type="button" aria-label="Close">×</button></div>
+      <div class="dialog-body"><p id="assignHelp"></p><div id="assignProjectChoices" class="choice-list"></div></div>
+      <div class="dialog-footer"><button class="secondary-button" id="cancelAssignDialog" type="button">Cancel</button><button class="primary-button" type="submit">Save assignments</button></div>
     </form>
   </dialog>
 
